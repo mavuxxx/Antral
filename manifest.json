@@ -1,8 +1,8 @@
 {
   "name": "Antral",
   "short_name": "Antral",
-  "start_url": "Antral v0.1.2.1-beta.html",
-  "scope": ".",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#FEF7FF",
@@ -10,15 +10,15 @@
   "description": "Таймер фокуса в стиле Material 3: сессии работы и перерывов по методу Помодоро, задачи, цель на день, серия и статистика.",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='10'%20fill='%236750A4'/%3E%3Cpath%20fill='none'%20stroke='%23FFFFFF'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M12%203v6l4%203'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='1'%20fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='10'%20fill='%236750A4'/%3E%3Cpath%20fill='none'%20stroke='%23FFFFFF'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M12%203v6l4%203'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='1'%20fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
