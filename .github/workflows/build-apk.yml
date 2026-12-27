@@ -1,0 +1,88 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Accept Android SDK licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+
+      - name: Install Capacitor
+        run: |
+          npm install -g @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+
+      - name: Initialize Capacitor project
+        run: |
+          npx cap init Antral com.mavuxxx.antral --web-dir=. || true
+
+      - name: Add Android platform
+        run: |
+          npx cap add android || true
+
+      - name: Copy web assets to Android
+        run: |
+          npx cap copy android
+
+      - name: Build debug APK
+        working-directory: ./android
+        run: |
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Antral.apk
+
+      - name: Create or get Release
+        id: release
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: release } = await github.rest.repos.getLatestRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+            })
+            if (release) {
+              return release.id
+            }
+            const { data: newRelease } = await github.rest.repos.createRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: 'v0.1.2.1-beta',
+              name: 'Antral v0.1.2.1-beta',
+              body: 'Antral APK build from GitHub Actions',
+              draft: false,
+              prerelease: false,
+            })
+            return newRelease.id
+
+      - name: Upload APK to Release
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.release.outputs.result && steps.release.outputs.result.upload_url || '' }}
+          asset_path: ./Antral.apk
+          asset_name: Antral.apk
+          asset_content_type: application/vnd.android.package-archive
