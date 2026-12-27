@@ -28,21 +28,22 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
 
-      - name: Install Capacitor
+      - name: Initialize npm and install Capacitor locally
         run: |
-          npm install -g @capacitor/core @capacitor/cli @capacitor/android
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
 
       - name: Initialize Capacitor project
         env:
           CI: 'true'
         run: |
-          npx cap init Antral com.mavuxxx.antral --web-dir=. || true
+          npx cap init Antral com.mavuxxx.antral --web-dir=.
 
       - name: Add Android platform
         env:
           CI: 'true'
         run: |
-          npx cap add android || true
+          npx cap add android
 
       - name: Copy web assets to Android
         run: |
