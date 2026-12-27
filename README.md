@@ -2,7 +2,13 @@
 
 Таймер фокуса в стиле Material 3: сессии работы и перерывов по методу Помодоро, список задач, привязанный к таймеру, цель на день, серия подряд и статистика. Есть фоновый шум и дождь для концентрации, светлая и тёмная темы и четыре акцентных цвета. Подходит для телефона и компьютера.
 
-Однофайловое приложение (HTML + CSS + JS), данные хранятся в `localStorage`.
+Однофайловое веб-приложение (HTML + CSS + JS), данные хранятся в `localStorage`.
+
+## 🔗 Ссылки
+
+- **Веб-версия (GitHub Pages):** https://mavuxxx.github.io/Antral/
+- **APK для Android:** https://github.com/mavuxxx/Antral/releases/latest (файл `Antral.apk`)
+- **Все релизы:** https://github.com/mavuxxx/Antral/releases
 
 ## Возможности
 
@@ -15,12 +21,20 @@
 - **Темы и акценты** — светлая, тёмная, системная тема; 4 акцентных цвета (фиолетовый, бирюзовый, оранжевый, синий)
 - **PWA** — `manifest.json` и сервис-воркер для установки и работы офлайн
 - **Проверка обновлений** — через GitHub Releases API репозитория `mavuxxx/Antral`
+- **Сборка APK** — автоматическая через GitHub Actions (Capacitor + Android SDK на ubuntu-latest)
 
 ## Как использовать
 
-Откройте `Antral v0.1.2.1-beta.html` в любом современном браузере. Ничего устанавливать не нужно — всё работает из одного файла.
+### Веб-версия
+Откройте https://mavuxxx.github.io/Antral/ в любом современном браузере. Ничего устанавливать не нужно.
 
-Для установки как PWA используйте «Установить приложение» в браузере (Chrome/Edge на Android, «На экран «Домой»» в Safari на iOS).
+Или откройте `Antral v0.1.2.1-beta.html` локально — всё работает из одного файла.
+
+### PWA
+Для установки как приложения используйте «Установить приложение» в браузере (Chrome/Edge на Android, «На экран «Домой»» в Safari на iOS).
+
+### APK для Android
+Скачайте `Antral.apk` из [раздела Releases](https://github.com/mavuxxx/Antral/releases) и установите на устройстве. Требуется Android 5.0+.
 
 ## Проверка обновлений
 
@@ -39,15 +53,22 @@ https://api.github.com/repos/mavuxxx/Antral/releases/latest
 - `localStorage` для хранения данных
 - GitHub Releases API для проверки обновлений
 - Service Worker + Web App Manifest для PWA
+- Capacitor для сборки Android APK
+- GitHub Actions для облачной сборки APK
+- GitHub Pages для хостинга веб-версии
 
 ## Структура репозитория
 
 ```
 Antral v0.1.2.1-beta.html  # основное приложение (однофайловое)
+index.html                  # копия для GitHub Pages
 manifest.json               # PWA манифест
 sw.js                       # сервис-воркер для офлайна
+icon-192.png                # иконка PWA 192×192
+icon-512.png                # иконка PWA 512×512
 CLAUDE.md                   # информация о пользователе и проекте
 README.md                   # этот файл
+.github/workflows/build-apk.yml  # workflow сборки Android APK
 ```
 
 ## Разработка
@@ -60,6 +81,16 @@ README.md                   # этот файл
 - `renderTasks()` — отрисовка списка задач
 - `parseVersion()` / `isNewer()` — сравнение версий для проверки обновлений
 - `save()` — сохранение состояния в `localStorage` под ключом `focus2`
+
+## Сборка APK
+
+APK собирается автоматически при пуше в ветку `main` через GitHub Actions (`.github/workflows/build-apk.yml`):
+
+1. Устанавливаются Node.js 20 и Java 21
+2. Устанавливается Capacitor с Android платформой
+3. Веб-ресурсы копируются в Android проект
+4. Собирается debug APK через Gradle
+5. APK загружается в GitHub Release `v0.1.2.1-beta`
 
 ## Лицензия
 
