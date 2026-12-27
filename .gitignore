@@ -1,3 +1,9 @@
 _test-cdp.js
 .DS_Thumbs
 tmp/
+www/
+package.json
+package-lock.json
+node_modules/
+android/
+Antral.apk

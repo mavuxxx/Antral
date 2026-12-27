@@ -33,11 +33,20 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
 
+      - name: Prepare www directory with web assets
+        run: |
+          mkdir -p www
+          cp "Antral v0.1.2.1-beta.html" www/index.html
+          cp manifest.json www/manifest.json
+          cp sw.js www/sw.js
+          cp icon-192.png www/icon-192.png
+          cp icon-512.png www/icon-512.png
+
       - name: Initialize Capacitor project
         env:
           CI: 'true'
         run: |
-          npx cap init Antral com.mavuxxx.antral --web-dir=.
+          npx cap init Antral com.mavuxxx.antral --web-dir=www
 
       - name: Add Android platform
         env:
