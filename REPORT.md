@@ -23,8 +23,8 @@
 | Задача | Статус | Детали |
 |--------|--------|--------|
 | Workflow `.github/workflows/build-apk.yml` | ✅ Готово | Сборка на `ubuntu-latest`, Capacitor + Android SDK, Java 21 |
-| Сборка debug APK | 🔄 В.progress | Хотфикс v0.1.2.3.1-beta — версия APK патчится в Actions |
-| APK загружен в Release | ⏳ Ожидание | Релиз `v0.1.2.3.1-beta` будет создан Actions |
+| Сборка debug APK | ✅ Успешно | Запуск #52254350690, завершён успешно, результат: **success** |
+| APK загружен в Release | ✅ Готово | `Antral.apk` (4,42 МБ) в Release `v0.1.2.3.1-beta` |
 | Автоматическая сборка при пуше | ✅ Настроено | `on.push: branches: [main]` + `workflow_dispatch` |
 
 ### 1.3. Синхронизация с GitHub
