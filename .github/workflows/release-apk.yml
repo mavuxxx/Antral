@@ -1,5 +1,6 @@
 name: Build Android APK
 
+# Trigger cache refresh: cosmetic comment to force GitHub to re-parse workflow triggers
 on:
   push:
     branches: [main]
