@@ -1,4 +1,4 @@
-# Отчёт о выполнении работ — Antral v0.1.2.3.1-beta
+# Отчёт о выполнении работ — Antral v0.1.2.3.2-beta
 
 Дата: 28 декабря 2026 г.
 Пользователь: mavuxxx
@@ -24,7 +24,7 @@
 |--------|--------|--------|
 | Workflow `.github/workflows/build-apk.yml` | ✅ Готово | Сборка на `ubuntu-latest`, Capacitor + Android SDK, Java 21 |
 | Сборка debug APK | ✅ Успешно | Запуск #52254350690, завершён успешно, результат: **success** |
-| APK загружен в Release | ✅ Готово | `Antral.apk` (4,42 МБ) в Release `v0.1.2.3.1-beta` |
+| APK загружен в Release | ✅ Готово | `Antral.apk` (4,42 МБ) в Release `v0.1.2.3.2-beta` |
 | Автоматическая сборка при пуше | ✅ Настроено | `on.push: branches: [main]` + `workflow_dispatch` |
 
 ### 1.3. Синхронизация с GitHub
@@ -51,7 +51,7 @@
 |--------|-----|
 | Репозиторий | https://github.com/mavuxxx/Antral |
 | Веб-версия (GitHub Pages) | https://mavuxxx.github.io/Antral/ |
-| Релиз v0.1.2.3.1-beta | https://github.com/mavuxxx/Antral/releases/tag/v0.1.2.3.1-beta |
+| Релиз v0.1.2.3.2-beta | https://github.com/mavuxxx/Antral/releases/tag/v0.1.2.3.2-beta |
 | Скачать APK | https://github.com/mavuxxx/Antral/releases/latest |
 | Последняя сборка Actions | https://github.com/mavuxxx/Antral/actions |
 
@@ -97,7 +97,7 @@ REPORT.md                   # этот отчёт
 ## 5. Что НЕ было сделано (по согласованию с пользователем)
 
 - Файл `_test-cdp.js` (CDP-тестовый скрипт) не коммитится в репозиторий — добавлен в `.gitignore`
-- Release не помечен как prerelease — это релиз версии `0.1.2.3.1-beta` (бета, но стабильная для тестирования)
+- Release не помечен как prerelease — это релиз версии `0.1.2.3.2-beta` (бета, но стабильная для тестирования)
 - APK собирается как debug (не подписан release-ключом) — достаточно для тестирования, для Play Market нужен release-кеystore
 
 ---
