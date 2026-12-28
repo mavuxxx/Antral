@@ -7,6 +7,8 @@
 <meta name="claude:search" content="Antral — таймер фокуса в стиле Material 3: сессии работы и перерывов по методу Помодоро, список задач, привязанный к таймеру, цель на день, серия подряд и статистика. Есть шум и дождь для концентрации, светлая и тёмная темы и четыре акцентных цвета. Подходит для телефона и компьютера.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <link rel="manifest" href="manifest.json">
+<script src="https://unpkg.com/@capacitor/core@9.2.1/dist/capacitor.js"></script>
+<script src="https://unpkg.com/@capacitor/local-notifications@9.0.1/dist/plugin.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -852,7 +854,7 @@ function finish(){
  if(mode===0){const d=day();d.s++;d.m=Math.round((d.m+S.focus)*100)/100;const t=tasks.find(x=>x.id===cur);if(t)t.spent=(t.spent||0)+1;cycle++;next=cycle%S.every===0?2:1;save()}
  setMode(next);renderTasks();if(S.auto)start();
 }
-function notifyDone(){if(!S.notify)return;if(Notification.permission==='granted'){new Notification('Antral',{body:['Этап фокуса завершён','Перерыв завершён','Долгий перерыв завершён'][mode],icon:'./icon-192.png',badge:'./icon-192.png',tag:'antral-done'})}else if(Notification.permission==='default'){Notification.requestPermission().then(p=>{if(p==='granted')notifyDone()})}}$('go').onclick=()=>run?pause():start();
+function notifyDone(){if(!S.notify)return;const body=['Этап фокуса завершён','Перерыв завершён','Долгий перерыв завершён'][mode];if(window.Capacitor&&Capacitor.isNativePlatform()===true&&Capacitor.Plugins.LocalNotifications){Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:100+mode,title:'Antral',body,channelId:'antral',schedule:{at:new Date()}}]}).catch(e=>{})}else if(Notification.permission==='granted'){new Notification('Antral',{body,icon:'./icon-192.png',badge:'./icon-192.png',tag:'antral-done'})}else if(Notification.permission==='default'){Notification.requestPermission().then(p=>{if(p==='granted')notifyDone()})}}$('go').onclick=()=>run?pause():start();
 function dropStreak(){if(!streak)return;const s=streak,l=last;streak=0;save();toast('Серия сброшена','Отменить',()=>{streak=s;last=l;save();ui()})}
 $('reset').onclick=()=>{pause();if(left<dur(mode))dropStreak();left=dur(mode);adjS=0;draw();ui()};
 $('skip').onclick=()=>{const pr=run||left<dur(mode);pause();if(pr)dropStreak();setMode(mode===0?(cycle%S.every===S.every-1?2:1):0)};
@@ -1167,6 +1169,18 @@ $('open').addEventListener('click',()=>{if(V2S2)s2ui()});
 function s2wipe(){const b=$('wipe');if(!b._arm){b._arm=1;b.textContent='Точно сбросить?';setTimeout(()=>{b._arm=0;b.textContent='Сбросить'},3000);return}b._arm=0;b.textContent='Сбросить';const o={tasks,log,cur,cycle};log={};tasks=[];cur=null;cycle=0;save();renderTasks();ui();toast('Данные сброшены','Отменить',()=>{({tasks,log,cur,cycle}=o);save();renderTasks();ui()})}
 $('s2bk').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({v:1,S,tasks,log,streak,best}));toast('Резервная копия скопирована')}catch(e){toast('Не удалось скопировать: доступ к буферу закрыт')}};
 $('s2rs').onclick=async()=>{try{const d=JSON.parse(await navigator.clipboard.readText());if(!d||!Array.isArray(d.tasks)||typeof d.log!=='object')throw 0;const o={S,tasks,log,streak,best};S={...D,...d.S,beta:S.beta,v2:S.v2,v2t:S.v2t,v2s:S.v2s,fd:S.fd,uc:S.uc};tasks=d.tasks;log=d.log;streak=d.streak|0;best=d.best|0;cur=null;save();fill();theme();renderTasks();ui();toast('Данные восстановлены','Отменить',()=>{({S,tasks,log,streak,best}=o);save();fill();theme();renderTasks();ui()})}catch(e){toast('В буфере нет резервной копии Antral')}};
+/* нативные уведомления Android (Capacitor + @capacitor/local-notifications): канал и право на уведомления — только если Capacitor.isNativePlatform() === true */
+const CAP_NATIVE=!!window.Capacitor&&Capacitor.isNativePlatform()===true;
+async function nativeNotifInit(){
+ if(!CAP_NATIVE||localStorage.getItem('ant_native_notifications'))return;
+ localStorage.setItem('ant_native_notifications','1');
+ try{
+  const L=Capacitor.Plugins.LocalNotifications;
+  await L.createChannel({id:'antral',name:'Antral',description:'Уведомления таймера фокуса Antral',importance:4,vibration:true});
+  await L.requestPermissions();
+ }catch(e){}
+}
+nativeNotifInit();
 setE(+$('est').value||1);t2form();renderAmb();theme();left=dur(0);ui();renderTasks();
 const regSW=()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>{})};document.readyState==='complete'?regSW():addEventListener('load',regSW);
 </script>

@@ -33,7 +33,7 @@ jobs:
       - name: Initialize npm and install Capacitor locally
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications
 
       - name: Prepare www directory with web assets
         run: |
