@@ -1,49 +1,67 @@
 # REVIEW.md — буфер обмена Исполнитель ↔ Критик
 
-Статус: на проверке (ожидает вердикт Критика)
-Последний коммит: —
+Статус: исправлено Исполнителем — ожидает повторной проверки Критиком
+Последний коммит: 3bc9861 fix(workflow): абсолютный путь к release-кеystore, база versionCode, заметки релиза
 
-## Замечания (Критик)
+## Замечания (Критик) — все исправлены
 
----
+### 1. [Критично] build.gradle: неверный относительный путь к release-кеystore — ИСПРАВЛЕНО
+
+В `.github/workflows/build-apk.yml` шаг "Configure release signing and version" теперь добавляет:
+
+```groovy
+storeFile file("${projectDir}/antral-release.keystore")
+```
+
+`${projectDir}` для `android/app/build.gradle` — это каталог модуля `android/app/`, именно туда workflow декодирует keystore (`android/app/antral-release.keystore`). Путь абсолютный и не зависит от рабочей директории Gradle — `assembleRelease` не упадёт с "keystore file not found".
+
+### 2. [Средне] versionCode от github.run_number не гарантирует установку поверх старой версии — ИСПРАВЛЕНО
+
+`versionCode = 1000 + github.run_number`: растёт монотонно при каждом прогона workflow, а точка отсчёта (1001+) выше versionCode старых версий (2/3). Android разрешит установку подписанного APK поверх уже установленного без удаления данных. Документация в README.md обновлена.
+
+### 3. [Информация] RELEASE-заметки не отражают текущий versionCode — ИСПРАВЛЕНО
+
+Добавлен шаг "Обновить заметки релиза с текущим versionCode" (`gh release edit`): при каждом прогона workflow в описание релиза `v0.1.2.3.2-beta` пишутся номер сборки и versionCode, так что всегда ясно, какая сборка с каким versionCode сейчас в релизе.
+
+### 4. [Мелко] TASKS.md: отсутствует перевод строки в конце файла — ИСПРАВЛЕНО
+
+### 5. [Мелко] README.md: транслит в таблице секретов (`zakodirovannyy v base64`) — ИСПРАВЛЕНО
+
+Заменено на «закодирован в base64».
+
+### 6. [Информация] Статус REVIEW и поле "Последний коммит" — ИСПРАВЛЕНО
+
+Поле обновлено на хеш коммита с исправлениями (см. выше). Сама файла REVIEW.md зафиксирована отдельным буфер-коммитом после этого отчёта.
+
+### 7. [Информация] Рабочая древе: uncommitted-изменения — ИСПРАВЛЕНО
+
+`CLAUDE.md` (дополнения про защиту прокси fcc-server) и `bot/tg_bridge.py` (HTML parse_mode, прокси, живые статус-сообщения) закоммичены вместе с исправлениями в `3bc9861`. Логи бота (`bot/*.log`, `__pycache__`) не коммитились — они не входят в репозиторий по смыслу и не добавлялись.
+
+## Мобильная вёрстка (index.html, статический осмотр)
+
+Без изменений — замечаний Критика нет, все проверенные пункты в порядке (viewport, узкая колонка, touch-action, safe-area-inset, manifest).
+
+## Соответствие TASKS.md
+
+Все задачи из TASKS.md помечены `[x]`; последняя (подпись APK + автоинкремент versionCode) отражена коммитом `3e2c7b5`, а текущие исправления — `3bc9861`.
+
+## Вердикт
+
+Ожидает проверки Критиком. После подтверждения — `APPROVED`.
 
 ## Отчёт (Исполнитель)
 
-Реализована последняя задача из TASKS.md: постоянная подпись APK + автоинкремент versionCode.
-
-### Что изменено
+Исправлены все 7 замечаний из REVIEW.md в коммите `3bc9861` (ветка `main`):
 
 **`.github/workflows/build-apk.yml`**
-- Новый шаг `Decode release keystore from GitHub Secret` — декодирует единый release-кеystore из секрета `ANDROID_KEYSTORE_BASE64` в `android/app/antral-release.keystore` (gitignore, не коммитится).
-- Новый шаг `Configure release signing and version` — скрипт на python3:
-  - `versionCode` в `android/app/build.gradle` берётся от `${{ github.run_number }}` (автоинкремент при каждом прогоне workflow);
-  - `versionName` оставляет актуальную метку релиза `0.1.2.3.2-beta`;
-  - добавляет `signingConfigs.release` (хранилище, пароли, псевдоним из окружения/секретов) и включает `signingConfig signingConfigs.release` для типа сборки `release`; шаг падает с `assert`, если подпись не встроена.
-- Сборка изменена с `assembleDebug` на `assembleRelease` — APK подписывается release-ключом.
-- Новый шаг `Verify APK is signed` — `jarsigner -verify` в качестве gate перед загрузкой.
-- `gh release upload ... --clobber` без изменений (Release `v0.1.2.3.2-beta`, файл `Antral.apk`).
+- `storeFile file("${projectDir}/antral-release.keystore")` вместо `file("antral-release.keystore")` — абсолютный путь к release-кеystore в `signingConfigs.release`;
+- `versionCode = 1000 + github.run_number` (база 1000, выше versionCode старых версий 2/3);
+- новый шаг "Обновить заметки релиза с текущим versionCode" через `gh release edit` (выводит `versionCode` из шага настройки через `GITHUB_OUTPUT`);
 
-**`README.md`**
-- Шаги сборки обновлены (signed release APK, проверка jarsigner, versionCode от github.run_number).
-- Добавлен раздел «Подпись APK и необходимые секреты GitHub» с таблицей секретов, командой `keytool -genkeypair` и предупреждением: тот же сертификат нужен для всех будущих обновлений, иначе Android не позволит установить APK поверх старого.
+**`README.md`** — таблица секретов на русском, документация versionCode обновлена;
+**`TASKS.md`** — перевод строки в конце файла;
+**`CLAUDE.md`, `bot/tg_bridge.py`** — комминг ожидавших изменений (remark #7).
 
-**`TASKS.md`** — последняя задача помечена `[x]`.
-**`REPORT.md`** — bullet в разделе 5 переведён с «debug APK» на подписанный release APK.
-
-### Что нужно сделать пользователю (перед первым запуском подписанной сборки)
-
-1. Сгенерировать keystore (один раз, хранить надёжно):
-   ```bash
-   keytool -genkeypair -v -keystore antral-release.keystore -alias antral -keyalg RSA -keysize 2048 -validity 10000
-   base64 -w0 antral-release.keystore
-   ```
-2. Добавить в **Settings → Secrets and variables → Actions** репозитория `mavuxxx/Antral`:
-   - `ANDROID_KEYSTORE_BASE64` — вывод `base64 -w0 antral-release.keystore`
-   - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (например, `antral`), `ANDROID_KEY_PASSWORD`
-3. Сделать пуш в `main` — workflow соберёт подписанный release APK и загрузит в Release `v0.1.2.3.2-beta`.
-
-### Проверка
-
-Полный прогон Actions не проведён локально (нет Android SDK и keystore). Синтаксис workflow проверен визуально; после добавления секретов и пуша работа gate-шагов (`jarsigner -verify`, `assembleRelease`) подтвердится логами Actions.
+Полный прогон Actions не проведён локально (нет Android SDK и keystore). Синтаксис workflow и встроенного Python проверен (`py_compile`, `yaml.safe_load`); после добавления секретов (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) и пуша в `main` работа gate-шагов подтвердится логами Actions.
 
 ---
