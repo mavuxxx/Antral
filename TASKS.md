@@ -9,3 +9,5 @@
 - [x] Обновить REPORT.md и README.md до v0.1.2.3.2-beta
 - [x] Создать систему управления через Telegram-бота (bot/tg_bridge.py)
 - [x] Настроить циклы Исполнитель ↔ Критик
+
+- [x] Настрой постоянную подпись APK в .github/workflows/build-apk.yml через единый keystore в GitHub Secrets и автоинкремент versionCode от github.run_number, чтобы новые версии Antral.apk ставились поверх старых на Android без удаления данных.

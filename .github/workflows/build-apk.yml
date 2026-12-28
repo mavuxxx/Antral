@@ -56,23 +56,71 @@ jobs:
         run: |
           npx cap add android
 
-      - name: Copy web assets to Android
+      - name: Decode release keystore from GitHub Secret
         run: |
-          npx cap copy android
+          mkdir -p android/app
+          printf '%s' '${{ secrets.ANDROID_KEYSTORE_BASE64 }}' | base64 -d > android/app/antral-release.keystore
 
-      - name: Patch Android version code and name (hotfix for seamless APK update)
+      - name: Configure release signing and version
         run: |
-          sed -i 's/versionCode [0-9]*/versionCode 3/' android/app/build.gradle
-          sed -i 's/versionName "[^"]*"/versionName "0.1.2.3.2-beta"/' android/app/build.gradle
+          python3 - <<'PY'
+          import os, re
 
-      - name: Build debug APK
+          path = 'android/app/build.gradle'
+          s = open(path, encoding='utf-8').read()
+
+          run_number = os.environ.get('RUN_NUMBER', '1')
+
+          # Автоинкремент versionCode от номера прогона GitHub Actions
+          s = re.sub(r'versionCode\s+\d+', f'versionCode {run_number}', s, count=1)
+          # Версия приложения сохраняется актуальной меткой релиза
+          s = re.sub(r'versionName\s+"[^"]*"', 'versionName "0.1.2.3.2-beta"', s, count=1)
+
+          signing_configs = '''
+          signingConfigs {
+              release {
+                  storeFile file("antral-release.keystore")
+                  storePassword System.env.ANDROID_KEYSTORE_PASSWORD ?: ""
+                  keyAlias System.env.ANDROID_KEY_ALIAS ?: "antral"
+                  keyPassword System.env.ANDROID_KEY_PASSWORD ?: ""
+              }
+          }
+          '''
+          if 'signingConfigs' not in s:
+              s = s.replace('\n    buildTypes {', signing_configs + '\n    buildTypes {', 1)
+
+          if 'signingConfig signingConfigs.release' not in s:
+              s = s.replace(
+                  '        release {\n            minifyEnabled false',
+                  '        release {\n            signingConfig signingConfigs.release\n            minifyEnabled false',
+                  1,
+              )
+
+          assert 'signingConfigs' in s, 'Не удалось добавить signingConfigs в build.gradle'
+          assert 'signingConfig signingConfigs.release' in s, 'Не удалось включить подпись release-сборки'
+
+          open(path, 'w', encoding='utf-8').write(s)
+          print(s)
+          PY
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+
+      - name: Build signed release APK
         working-directory: ./android
         run: |
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
       - name: Rename APK
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Antral.apk
+          cp android/app/build/outputs/apk/release/app-release.apk Antral.apk
+
+      - name: Verify APK is signed
+        run: |
+          "$JAVA_HOME/bin/jarsigner" -verify Antral.apk
 
       - name: Ensure Release exists
         id: release
@@ -80,7 +128,7 @@ jobs:
           if ! gh api repos/${{ github.repository }}/releases/tags/v0.1.2.3.2-beta >/dev/null 2>&1; then
             gh release create v0.1.2.3.2-beta \
               --title "Antral v0.1.2.3.2-beta" \
-              --notes "Antral v0.1.2.3.2-beta — хотфикс: APK теперь обновляется поверх предыдущей версии без удаления приложения (versionCode 2, package com.mavuxxx.antral unchanged)." \
+              --notes "Antral v0.1.2.3.2-beta — подписанный release APK. versionCode инкрементируется от github.run_number при каждой сборке; пакет com.mavuxxx.antral и сертификат подписи не меняются, обновление ставится поверх предыдущей версии без удаления данных." \
               --draft=false --prerelease=false
           fi
           echo "release_tag=v0.1.2.3.2-beta" >> $GITHUB_OUTPUT

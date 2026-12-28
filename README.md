@@ -89,8 +89,36 @@ APK собирается автоматически при пуше в ветк�
 1. Устанавливаются Node.js 20 и Java 21
 2. Устанавливается Capacitor с Android платформой
 3. Веб-ресурсы копируются в Android проект
-4. Собирается debug APK через Gradle
-5. APK загружается в GitHub Release `v0.1.2.3.2-beta`
+4. Собирается подписанный release APK через Gradle (кеystore из GitHub Secrets)
+5. Подпись APK проверяется `jarsigner`
+6. APK загружается в GitHub Release `v0.1.2.3.2-beta`
+
+С каждым прогоном workflow `versionCode` берётся от `github.run_number` (автоинкремент), поэтому новые версии `Antral.apk` устанавливаются поверх предыдущих на Android без удаления данных. Пакет `com.mavuxxx.antral` и сертификат подписи между версиями не меняются.
+
+## Подпись APK и необходимые секреты GitHub
+
+Для бесшовного обновления APK на Android все сборки должны подписываться **одним и тем же сертификатом**, а `versionCode` должен расти с каждой сборкой. Workflow `.github/workflows/build-apk.yml` использует:
+
+| Секрет в GitHub | Назначение |
+|-----------------|------------|
+| `ANDROID_KEYSTORE_BASE64` | Release-кеystore, zakodirovannyy v base64 (`base64 -w0 antral-release.keystore`) |
+| `ANDROID_KEYSTORE_PASSWORD` | Пароль хранилища ключей |
+| `ANDROID_KEY_ALIAS` | Псевдоним ключа (по умолчанию `antral`) |
+| `ANDROID_KEY_PASSWORD` | Пароль приватного ключа |
+
+Добавьте секреты в **Settings → Secrets and variables → Actions** репозитория `mavuxxx/Antral` перед первым запуском подписанной сборки.
+
+Сгенерировать новый keystore:
+
+```bash
+keytool -genkeypair -v \
+  -keystore antral-release.keystore \
+  -alias antral \
+  -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 antral-release.keystore
+```
+
+Храните `antral-release.keystore` в безопасном месте — тот же сертификат потребуется для подписи **всех** будущих обновлений APK, иначе Android не позволит установить новую версию поверх старой.
 
 ## Лицензия
 

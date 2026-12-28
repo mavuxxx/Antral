@@ -98,7 +98,7 @@ REPORT.md                   # этот отчёт
 
 - Файл `_test-cdp.js` (CDP-тестовый скрипт) не коммитится в репозиторий — добавлен в `.gitignore`
 - Release не помечен как prerelease — это релиз версии `0.1.2.3.2-beta` (бета, но стабильная для тестирования)
-- APK собирается как debug (не подписан release-ключом) — достаточно для тестирования, для Play Market нужен release-кеystore
+- APK подписывается release-кеystore из GitHub Secrets; versionCode инкрементируется от github.run_number — обновления ставятся поверх установленных без потери данных (см. `.github/workflows/build-apk.yml`)
 
 ---
 
