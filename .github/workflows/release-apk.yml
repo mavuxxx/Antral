@@ -109,6 +109,10 @@ jobs:
                       "apply plugin: 'com.android.library'\napply plugin: 'org.jetbrains.kotlin.android'\n"
                   )
                   changed = True
+              # Kotlin 1.8 не поддерживает JVM target 21 — понизить до 17
+              if 'jvmToolchain(21)' in s2:
+                  s2 = s2.replace('jvmToolchain(21)', 'jvmToolchain(17)')
+                  changed = True
               if changed:
                   p2.write_text(s2, encoding='utf-8')
 
