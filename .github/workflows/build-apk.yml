@@ -69,17 +69,23 @@ jobs:
           path = 'android/app/build.gradle'
           s = open(path, encoding='utf-8').read()
 
-          run_number = os.environ.get('RUN_NUMBER', '1')
+          run_number = int(os.environ.get('RUN_NUMBER', '1'))
 
-          # Автоинкремент versionCode от номера прогона GitHub Actions
-          s = re.sub(r'versionCode\s+\d+', f'versionCode {run_number}', s, count=1)
+          # versionCode должен расти монотонно и быть выше versionCode любой уже
+          # установленной на устройствах версии (старые релизы используют versionCode 2/3),
+          # иначе Android откажет в установке поверх ("приложение не установлено").
+          BASE_VERSION_CODE = 1000
+          versionCode = BASE_VERSION_CODE + run_number
+
+          # Автоинкремент versionCode при каждом прогона workflow
+          s = re.sub(r'versionCode\s+\d+', f'versionCode {versionCode}', s, count=1)
           # Версия приложения сохраняется актуальной меткой релиза
           s = re.sub(r'versionName\s+"[^"]*"', 'versionName "0.1.2.3.2-beta"', s, count=1)
 
           signing_configs = '''
           signingConfigs {
               release {
-                  storeFile file("antral-release.keystore")
+                  storeFile file("${projectDir}/antral-release.keystore")
                   storePassword System.env.ANDROID_KEYSTORE_PASSWORD ?: ""
                   keyAlias System.env.ANDROID_KEY_ALIAS ?: "antral"
                   keyPassword System.env.ANDROID_KEY_PASSWORD ?: ""
@@ -101,7 +107,13 @@ jobs:
 
           open(path, 'w', encoding='utf-8').write(s)
           print(s)
+
+          # versionCode понадобится шагу оформления заметок релиза
+          if 'GITHUB_OUTPUT' in os.environ:
+              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+                  f.write(f'versionCode={versionCode}\n')
           PY
+        id: configure
         env:
           RUN_NUMBER: ${{ github.run_number }}
 
@@ -132,6 +144,14 @@ jobs:
               --draft=false --prerelease=false
           fi
           echo "release_tag=v0.1.2.3.2-beta" >> $GITHUB_OUTPUT
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Обновить заметки релиза с текущим versionCode
+        run: |
+          gh release edit ${{ steps.release.outputs.release_tag }} \
+            --title "Antral v0.1.2.3.2-beta (сборка ${{ github.run_number }})" \
+            --notes "Antral v0.1.2.3.2-beta — подписанный release APK. Сборка: ${{ github.run_number }}. versionCode: ${{ steps.configure.outputs.versionCode }}. Пакет com.mavuxxx.antral и сертификат подписи не меняются — обновление ставится поверх предыдущей версии без удаления данных."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

@@ -21,6 +21,11 @@
 - `D:\Projects\Start-Telegram-Bot.bat` — запуск бота в один клик
 - Команды: `/start`, `/task`, `/tasks`, `/run`, `/loop [N]`, `/stop`, `/status`
 
+## Запреты (защита прокси-сервера fcc-server)
+- ЗАПРЕЩЕНО выполнять `Stop-Process -Name python` или `taskkill /IM python.exe` без фильтрации по CommandLine.
+- Прокси-сервер fcc-server (socks5://127.0.0.1:10808) работает как процесс python. Безусловное уничтожение всех процессов python убьёт прокси и прервёт соединение бота `bot/tg_bridge.py` с Telegram API.
+- Прежде чем убивать процесс python, проверьте CommandLine (`Get-Process | Where-Object { $_.CommandLine -match '<имя скрипта>' }` в PowerShell или `tasklist /v` + `taskkill /PID <PID>` по точному PID). Убивайте только целевой процесс, никогда — все процессы python подряд.
+
 ## Роли: Исполнитель и Критик
 - **Исполнитель** (`/loop` Шаг А): читает REVIEW.md и TASKS.md. Если в REVIEW.md есть замечания (нет APPROVED) — исправляет их. Иначе берёт одну задачу `[ ]` из TASKS.md, реализует, делает `commit` + `push`, пишет отчёт в REVIEW.md (удаляя APPROVED).
 - **Критик** (`/loop` Шаг Б): беспощадный QA-критик. Код менять ЗАПРЕЩЕНО. Проверяет последний коммит, логику, мобильную вёрстку и соответствие TASKS.md. Пишет баги в REVIEW.md, либо пишет `APPROVED` в первой строке, если всё идеально.

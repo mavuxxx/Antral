@@ -93,7 +93,7 @@ APK собирается автоматически при пуше в ветк�
 5. Подпись APK проверяется `jarsigner`
 6. APK загружается в GitHub Release `v0.1.2.3.2-beta`
 
-С каждым прогоном workflow `versionCode` берётся от `github.run_number` (автоинкремент), поэтому новые версии `Antral.apk` устанавливаются поверх предыдущих на Android без удаления данных. Пакет `com.mavuxxx.antral` и сертификат подписи между версиями не меняются.
+При каждом запуске workflow `versionCode` вычисляется как `1000 + github.run_number` (автоинкремент, точка отсчёта выше versionCode старых версий), поэтому новые версии `Antral.apk` устанавливаются поверх предыдущих на Android без удаления данных. Пакет `com.mavuxxx.antral` и сертификат подписи между версиями не меняются.
 
 ## Подпись APK и необходимые секреты GitHub
 
@@ -101,7 +101,7 @@ APK собирается автоматически при пуше в ветк�
 
 | Секрет в GitHub | Назначение |
 |-----------------|------------|
-| `ANDROID_KEYSTORE_BASE64` | Release-кеystore, zakodirovannyy v base64 (`base64 -w0 antral-release.keystore`) |
+| `ANDROID_KEYSTORE_BASE64` | Release-кеystore, zakodirovannyy v base64 (закодирован в base64: `base64 -w0 antral-release.keystore`) |
 | `ANDROID_KEYSTORE_PASSWORD` | Пароль хранилища ключей |
 | `ANDROID_KEY_ALIAS` | Псевдоним ключа (по умолчанию `antral`) |
 | `ANDROID_KEY_PASSWORD` | Пароль приватного ключа |
