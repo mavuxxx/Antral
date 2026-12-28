@@ -91,8 +91,25 @@ jobs:
           p2 = Path('node_modules/@capacitor/local-notifications/android/build.gradle')
           if p2.exists():
               s2 = p2.read_text(encoding='utf-8')
+              changed = False
+              # Добавить kotlin-gradle-plugin в classpath если нужно
               if 'kotlin-gradle-plugin' not in s2:
-                  s2 = kotlin_block + s2
+                  if 'buildscript' in s2:
+                      s2 = s2.replace(
+                          "classpath 'com.android.tools.build:gradle:9.4.1'",
+                          "classpath 'com.android.tools.build:gradle:9.4.1'\n        classpath \"org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.22\""
+                      )
+                  else:
+                      s2 = kotlin_block + s2
+                  changed = True
+              # Применить плагин Kotlin к подпроекту (без этого блок kotlin {} не работает)
+              if "org.jetbrains.kotlin.android" not in s2:
+                  s2 = s2.replace(
+                      "apply plugin: 'com.android.library'\n",
+                      "apply plugin: 'com.android.library'\napply plugin: 'org.jetbrains.kotlin.android'\n"
+                  )
+                  changed = True
+              if changed:
                   p2.write_text(s2, encoding='utf-8')
 
           print("Kotlin plugin configured")
