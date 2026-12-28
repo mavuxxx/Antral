@@ -1,7 +1,7 @@
 {
   "name": "Antral",
   "short_name": "Antral",
-  "version": "0.1.2.3-beta",
+  "version": "0.1.2.3.1-beta",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
