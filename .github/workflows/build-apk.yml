@@ -67,8 +67,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path('android/build.gradle')
-          s = p.read_text(encoding='utf-8')
+
           kotlin_block = '''buildscript {
     repositories {
         google()
@@ -80,9 +79,22 @@ jobs:
 }
 
 '''
+
+          # Корневой android/build.gradle
+          p = Path('android/build.gradle')
+          s = p.read_text(encoding='utf-8')
           if 'kotlin-gradle-plugin' not in s:
               s = kotlin_block + s
               p.write_text(s, encoding='utf-8')
+
+          # Сабпроект capacitor-local-notifications
+          p2 = Path('node_modules/@capacitor/local-notifications/android/build.gradle')
+          if p2.exists():
+              s2 = p2.read_text(encoding='utf-8')
+              if 'kotlin-gradle-plugin' not in s2:
+                  s2 = kotlin_block + s2
+                  p2.write_text(s2, encoding='utf-8')
+
           print("Kotlin plugin configured")
           PY
 
