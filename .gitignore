@@ -10,3 +10,5 @@ android/
 Antral.apk
 bot/.env
 bot/.venv/
+bot/*.log
+bot/__pycache__/
