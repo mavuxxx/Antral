@@ -38,7 +38,7 @@ jobs:
       - name: Prepare www directory with web assets
         run: |
           mkdir -p www
-          cp "Antral v0.1.2.1-beta.html" www/index.html
+          cp index.html www/index.html
           cp manifest.json www/manifest.json
           cp sw.js www/sw.js
           cp icon-192.png www/icon-192.png
@@ -72,13 +72,13 @@ jobs:
       - name: Ensure Release exists
         id: release
         run: |
-          if ! gh api repos/${{ github.repository }}/releases/tags/v0.1.2.1-beta >/dev/null 2>&1; then
-            gh release create v0.1.2.1-beta \
-              --title "Antral v0.1.2.1-beta" \
-              --notes "Antral APK build from GitHub Actions" \
+          if ! gh api repos/${{ github.repository }}/releases/tags/v0.1.2.2-beta >/dev/null 2>&1; then
+            gh release create v0.1.2.2-beta \
+              --title "Antral v0.1.2.2-beta" \
+              --notes "Antral v0.1.2.2-beta — улучшенный дизайн Material 3, новая иконка, плавные анимации." \
               --draft=false --prerelease=false
           fi
-          echo "release_tag=v0.1.2.1-beta" >> $GITHUB_OUTPUT
+          echo "release_tag=v0.1.2.2-beta" >> $GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

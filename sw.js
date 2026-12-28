@@ -1,10 +1,11 @@
 // Antral service worker — кеширует одностраничное приложение для офлайна и установки (PWA)
-const C = 'antal-v1';
+const C = 'antal-v2';
 const ASSETS = [
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './sw.js'
 ];
 
 self.addEventListener('install', (e) => {

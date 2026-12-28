@@ -1,4 +1,5 @@
 _test-cdp.js
+.iconbuild/
 .DS_Thumbs
 tmp/
 www/
