@@ -101,7 +101,7 @@ APK собирается автоматически при пуше в ветк�
 
 | Секрет в GitHub | Назначение |
 |-----------------|------------|
-| `ANDROID_KEYSTORE_BASE64` | Release-кеystore, zakodirovannyy v base64 (закодирован в base64: `base64 -w0 antral-release.keystore`) |
+| `ANDROID_KEYSTORE_BASE64` | Release-кеystore, закодированный в base64 (`base64 -w0 antral-release.keystore`) |
 | `ANDROID_KEYSTORE_PASSWORD` | Пароль хранилища ключей |
 | `ANDROID_KEY_ALIAS` | Псевдоним ключа (по умолчанию `antral`) |
 | `ANDROID_KEY_PASSWORD` | Пароль приватного ключа |
