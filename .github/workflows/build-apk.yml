@@ -77,13 +77,13 @@ jobs:
       - name: Ensure Release exists
         id: release
         run: |
-          if ! gh api repos/${{ github.repository }}/releases/tags/v0.1.2.3.1-beta >/dev/null 2>&1; then
-            gh release create v0.1.2.3.1-beta \
-              --title "Antral v0.1.2.3.1-beta" \
-              --notes "Antral v0.1.2.3.1-beta — хотфикс: APK теперь обновляется поверх предыдущей версии без удаления приложения (versionCode 2, package com.mavuxxx.antral unchanged)." \
+          if ! gh api repos/${{ github.repository }}/releases/tags/v0.1.2.3.2-beta >/dev/null 2>&1; then
+            gh release create v0.1.2.3.2-beta \
+              --title "Antral v0.1.2.3.2-beta" \
+              --notes "Antral v0.1.2.3.2-beta — хотфикс: APK теперь обновляется поверх предыдущей версии без удаления приложения (versionCode 2, package com.mavuxxx.antral unchanged)." \
               --draft=false --prerelease=false
           fi
-          echo "release_tag=v0.1.2.3.1-beta" >> $GITHUB_OUTPUT
+          echo "release_tag=v0.1.2.3.2-beta" >> $GITHUB_OUTPUT
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
