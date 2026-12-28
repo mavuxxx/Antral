@@ -113,6 +113,13 @@ jobs:
               if 'jvmToolchain(21)' in s2:
                   s2 = s2.replace('jvmToolchain(21)', 'jvmToolchain(17)')
                   changed = True
+              # Java target тоже должен быть 17, иначе не совпадёт с Kotlin
+              if 'sourceCompatibility JavaVersion.VERSION_21' in s2:
+                  s2 = s2.replace('sourceCompatibility JavaVersion.VERSION_21', 'sourceCompatibility JavaVersion.VERSION_17')
+                  changed = True
+              if 'targetCompatibility JavaVersion.VERSION_21' in s2:
+                  s2 = s2.replace('targetCompatibility JavaVersion.VERSION_21', 'targetCompatibility JavaVersion.VERSION_17')
+                  changed = True
               if changed:
                   p2.write_text(s2, encoding='utf-8')
 
