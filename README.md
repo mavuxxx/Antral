@@ -44,7 +44,7 @@
 https://api.github.com/repos/mavuxxx/Antral/releases/latest
 ```
 
-Если вышедшая версия новее текущей (`0.1.2.1-beta`), отображается сообщение о доступном обновлении.
+Если вышедшая версия новее текущей (`0.1.2.2-beta`), отображается сообщение о доступном обновлении.
 
 ## Технологии
 
@@ -90,7 +90,7 @@ APK собирается автоматически при пуше в ветк�
 2. Устанавливается Capacitor с Android платформой
 3. Веб-ресурсы копируются в Android проект
 4. Собирается debug APK через Gradle
-5. APK загружается в GitHub Release `v0.1.2.1-beta`
+5. APK загружается в GitHub Release `v0.1.2.2-beta`
 
 ## Лицензия
 
@@ -98,4 +98,4 @@ APK собирается автоматически при пуше в ветк�
 
 ---
 
-Antral v0.1.2.1-beta · [GitHub Releases](https://github.com/mavuxxx/Antral/releases)
+Antral v0.1.2.2-beta · [GitHub Releases](https://github.com/mavuxxx/Antral/releases)
