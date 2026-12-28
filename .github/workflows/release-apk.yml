@@ -70,16 +70,15 @@ jobs:
           from pathlib import Path
 
           kotlin_block = '''buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.22"
-    }
-}
-
-'''
+          repositories {
+          google()
+          mavenCentral()
+          }
+          dependencies {
+          classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.22"
+          }
+          }
+          '''
 
           # Корневой android/build.gradle
           p = Path('android/build.gradle')
