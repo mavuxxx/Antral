@@ -739,7 +739,7 @@ body{background:radial-gradient(150% 70% at 50% -12%,color-mix(in srgb,var(--pc)
 <dialog id="dlg">
 <div class="stop"><button id="back" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button></div>
 <div class="sbody">
- <div class="hero"><div class="shape"><svg class="cookie c2" viewBox="0 0 100 100"><path fill="currentColor"/></svg><svg class="cookie" viewBox="0 0 100 100"><path fill="currentColor"/></svg><svg class="ic g"><use href="#i-gear"/></svg></div><h2>Настройки</h2><div class="vchip" id="ver">Версия v.0.1.2.2-beta</div><div class="vchip sc2" id="secChip" hidden></div>
+ <div class="hero"><div class="shape"><svg class="cookie c2" viewBox="0 0 100 100"><path fill="currentColor"/></svg><svg class="cookie" viewBox="0 0 100 100"><path fill="currentColor"/></svg><svg class="ic g"><use href="#i-gear"/></svg></div><h2>Настройки</h2><div class="vchip" id="ver">Версия v.0.1.2.3-beta</div><div class="vchip sc2" id="secChip" hidden></div>
  <button class="update-btn" id="checkUpdate" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.9-2L20 12M4 12l2.5 5a7 7 0 0 0 11.9-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Проверить наличие обновлений</span></button>
 </div>
 <div class="s2o s2top"><label class="s2s"><svg class="ic" viewBox="0 0 24 24" style="width:20px;height:20px;flex:none"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><input id="s2q" type="search" placeholder="Поиск по настройкам" aria-label="Поиск по настройкам"></label><div class="s2pre" id="s2pre"><button type="button" data-p="25,5,15">Классика<small>25 · 5</small></button><button type="button" data-p="50,10,20">Глубокий<small>50 · 10</small></button><button type="button" data-p="15,3,10">Спринт<small>15 · 3</small></button></div></div>
@@ -758,6 +758,7 @@ body{background:radial-gradient(150% 70% at 50% -12%,color-mix(in srgb,var(--pc)
   <label class="row"><div class="rt">Автозапуск следующего этапа<small>Сразу начинать перерыв или фокус</small></div><span class="sw"><input type="checkbox" data-k="auto"><i></i></span></label>
   <label class="row"><div class="rt">Звук в конце<small>Сигнал по окончании этапа</small></div><span class="sw"><input type="checkbox" data-k="sound"><i></i></span></label>
   <label class="row"><div class="rt">Вибрация<small>Отклик по окончании этапа</small></div><span class="sw"><input type="checkbox" data-k="vib"><i></i></span></label>
+  <label class="row"><div class="rt">Уведомления браузера<small>Сообщение при окончании этапа</small></div><span class="sw"><input type="checkbox" data-k="notify"><i></i></span></label>
   <label class="row"><div class="rt">Не гасить экран<small>Пока идёт таймер</small></div><span class="sw"><input type="checkbox" data-k="wake"><i></i></span></label>
   <label class="row"><div class="rt">Защита от случайных касаний<small>Ползунки заблокированы, пока вы их не разблокируете</small></div><span class="sw"><input type="checkbox" data-k="guard"><i></i></span></label>
  </div></div>
@@ -781,7 +782,7 @@ body{background:radial-gradient(150% 70% at 50% -12%,color-mix(in srgb,var(--pc)
 <dialog id="updateScreen" aria-labelledby="updateTitle">
  <div class="update-top"><button id="updateBack" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button><span>Проверка обновлений</span><span class="update-top-spacer"></span></div>
  <div class="u3">
-  <div class="u3-stage"><div class="u3-ver">Версия 0.1.2.2-beta</div>
+  <div class="u3-stage"><div class="u3-ver">Версия 0.1.2.3-beta</div>
    <div class="u3-shape" aria-hidden="true"><svg class="cookie" viewBox="0 0 100 100"><path fill="currentColor" data-n="8" data-a="5"/></svg><div class="u3-dots"><i></i><i></i><i></i></div><svg class="u3-ck" viewBox="0 0 48 48"><path d="M11 25l9 9 17-19" pathLength="100"/></svg></div>
    <p class="u3-msg" aria-live="polite">Версия актуальна.</p></div>
   <button class="u3-btn" id="runUpdateCheck" type="button"><span>Проверить</span></button>
@@ -790,8 +791,8 @@ body{background:radial-gradient(150% 70% at 50% -12%,color-mix(in srgb,var(--pc)
 <script>
 const $=id=>document.getElementById(id);
 const ico=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
-const D={focus:25,short:5,long:15,every:4,goal:8,auto:false,sound:true,vib:true,wake:false,guard:true,amb:0,sec:false,theme:'system',accent:0,beta:false,v2:false,v2t:false,v2s:false,nomo:false,dens:false,zoom:100,uc:0};
-const CURRENT_VERSION='0.1.2.2-beta';
+const D={focus:25,short:5,long:15,every:4,goal:8,auto:false,sound:true,vib:true,wake:false,guard:true,notify:false,amb:0,sec:false,theme:'system',accent:0,beta:false,v2:false,v2t:false,v2s:false,nomo:false,dens:false,zoom:100,uc:0};
+const CURRENT_VERSION='0.1.2.3-beta';
 function parseVersion(v){return String(v).replace(/^v/,'').split(/[.-]/).map(x=>{const n=parseInt(x,10);return isNaN(n)?0:n;});}
 function isNewer(remote,local){const r=parseVersion(remote),l=parseVersion(local);for(let i=0;i<Math.max(r.length,l.length);i++){const a=r[i]||0,b=l[i]||0;if(a!==b)return a>b;}return false;}
 const PAL=[['Фиолетовый',['#6750A4','#FFFFFF','#EADDFF','#21005D'],['#D0BCFF','#381E72','#4F378B','#EADDFF']],
@@ -846,11 +847,12 @@ function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(
 function finish(){
  pause();
  if(S.sound)beep();if(S.vib)try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ if(S.notify)notifyDone();
  streak++;best=Math.max(best,streak);last=Date.now();save();let next=0;
  if(mode===0){const d=day();d.s++;d.m=Math.round((d.m+S.focus)*100)/100;const t=tasks.find(x=>x.id===cur);if(t)t.spent=(t.spent||0)+1;cycle++;next=cycle%S.every===0?2:1;save()}
  setMode(next);renderTasks();if(S.auto)start();
 }
-$('go').onclick=()=>run?pause():start();
+function notifyDone(){if(!S.notify)return;if(Notification.permission==='granted'){new Notification('Antral',{body:['Этап фокуса завершён','Перерыв завершён','Долгий перерыв завершён'][mode],icon:'./icon-192.png',badge:'./icon-192.png',tag:'antral-done'})}else if(Notification.permission==='default'){Notification.requestPermission().then(p=>{if(p==='granted')notifyDone()})}}$('go').onclick=()=>run?pause():start();
 function dropStreak(){if(!streak)return;const s=streak,l=last;streak=0;save();toast('Серия сброшена','Отменить',()=>{streak=s;last=l;save();ui()})}
 $('reset').onclick=()=>{pause();if(left<dur(mode))dropStreak();left=dur(mode);adjS=0;draw();ui()};
 $('skip').onclick=()=>{const pr=run||left<dur(mode);pause();if(pr)dropStreak();setMode(mode===0?(cycle%S.every===S.every-1?2:1):0)};
@@ -945,6 +947,7 @@ document.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{
  const k=i.dataset.k;S[k]=i.type==='checkbox'?i.checked:(DK.includes(k)&&S.sec?+i.value/60:+i.value);if(k==='guard')refreshRangeLocks();
  if(i.type==='range'){i.parentNode.querySelector('span').textContent=DK.includes(k)?fmtL(S[k]):S[k];if(S.guard&&['focus','short','long','every','goal'].includes(k))unlockRange(k)}
  if(k==='sec'){DK.forEach(x=>{S[x]=S.sec?Math.min(S[x],10):Math.max(1,Math.round(S[x]))});fill()}
+ if(k==='notify'&&S.notify)Notification.requestPermission()
  if(!run&&['focus','short','long'].includes(k))left=dur(mode);
  save();ui();
 });
