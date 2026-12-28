@@ -8,3 +8,5 @@ package-lock.json
 node_modules/
 android/
 Antral.apk
+bot/.env
+bot/.venv/

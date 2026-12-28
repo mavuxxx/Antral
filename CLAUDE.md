@@ -11,7 +11,25 @@
 (пока не указаны — дополни по мере необходимости)
 
 ## Проекты
-(пока нет активных проектов)
+- Antral — таймер фокуса (PWA + Android APK). Текущая версия: 0.1.2.3.2-beta.
+
+## Telegram Bridge (автономное управление)
+Папка: `D:\Projects\my-app\bot/`
+- `bot/tg_bridge.py` — Telegram-бот на pyTelegramBotAPI + python-dotenv
+- `bot/.env` — TELEGRAM_BOT_TOKEN и ALLOWED_USER_ID (в .gitignore, не коммитить)
+- `bot/.venv/` — виртуальное окружение Python (в .gitignore)
+- `D:\Projects\Start-Telegram-Bot.bat` — запуск бота в один клик
+- Команды: `/start`, `/task`, `/tasks`, `/run`, `/loop [N]`, `/stop`, `/status`
+
+## Роли: Исполнитель и Критик
+- **Исполнитель** (`/loop` Шаг А): читает REVIEW.md и TASKS.md. Если в REVIEW.md есть замечания (нет APPROVED) — исправляет их. Иначе берёт одну задачу `[ ]` из TASKS.md, реализует, делает `commit` + `push`, пишет отчёт в REVIEW.md (удаляя APPROVED).
+- **Критик** (`/loop` Шаг Б): беспощадный QA-критик. Код менять ЗАПРЕЩЕНО. Проверяет последний коммит, логику, мобильную вёрстку и соответствие TASKS.md. Пишет баги в REVIEW.md, либо пишет `APPROVED` в первой строке, если всё идеально.
+- Пауза между шагами: `sleep 20` (защита от лимита 429 NVIDIA NIM / free-claude-code 40 запросов/мин).
+- При ошибке API 429 — делать `sleep 20` и повторять попытку.
+
+## TASKS.md / REVIEW.md
+- `TASKS.md` — очередь задач со статусами `[ ]` и `[x]`.
+- `REVIEW.md` — буфер обмена между Исполнителем и Критиком.
 
 ---
 
