@@ -56,6 +56,12 @@ jobs:
         run: |
           npx cap add android
 
+      - name: Sync Capacitor Android project (интеграция плагинов)
+        env:
+          CI: 'true'
+        run: |
+          npx cap sync android
+
       - name: Decode release keystore from GitHub Secret
         run: |
           mkdir -p android/app
